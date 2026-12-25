@@ -1,56 +1,50 @@
-# Welcome to your Expo app 👋
+# NetKit
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile toolbox for networking students, built with Expo and React Native.
 
-## Get started
+## Features
 
-1. Install dependencies
+| Tool | What it does |
+|---|---|
+| Subnet calculator | Mask, network, broadcast, host range and host count |
+| VLSM planner | Splits a network according to the hosts each subnet needs |
+| Base converter | Converts between decimal, binary and hexadecimal |
+| Port numbers | Searchable list of common ports |
+| DNS lookup | A, AAAA, CNAME, MX, NS and TXT records |
+| Cisco commands | Searchable cheat sheet with tap to copy |
 
-   ```bash
-   npm install
-   ```
+Also included: favorites, recently used tools, search and category filters, connection and IP card, rotating tips, built-in explanations and dark mode.
 
-2. Start the app
+## Screenshots
 
-   ```bash
-   npx expo start
-   ```
+<p>
+  <img src="screenshots/home.png" width="250" alt="Home screen">
+  <img src="screenshots/subnet.png" width="250" alt="Subnet calculator">
+</p>
 
-In the output, you'll find options to open the app in a
+## Install on Android
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Download the APK from the [Releases page](https://github.com/YOUR_USERNAME/NetKit/releases) and open it on your phone. Android may ask you to allow installation from this source.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Run from source
 
-## Get a fresh project
-
-When you're ready, run:
+You need Node.js and Git.
 
 ```bash
-npm run reset-project
+git clone https://github.com/YOUR_USERNAME/NetKit.git
+cd NetKit
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Built with
 
-### Other setup steps
+Expo, React Native, TypeScript and Expo Router.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Privacy
 
-## Learn more
+Favorites and recent tools are stored on your device. DNS lookups are sent to Google Public DNS.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Author
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Agouri Souhail, networking and IT engineering student at ENSA Tanger.
