@@ -66,11 +66,11 @@ Add your application screenshots to the `screenshots/` directory.
 
 | Home Screen | Network Tools |
 |---|---|
-| ![Home Screen](screenshots/home.png) | ![Network Tools](screenshots/tools.png) |
+| ![Home Screen](screenshots/home.jpeg) | ![Network Tools](screenshots/tools.jpeg) |
 
 | Subnet Calculator | Speed Test |
 |---|---|
-| ![Subnet Calculator](screenshots/subnet.png) | ![Speed Test](screenshots/speed.png) |
+| ![Subnet Calculator](screenshots/subnet.jpeg) | ![Speed Test](screenshots/speed.jpeg) |
 
 ## Technology Stack
 
