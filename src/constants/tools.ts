@@ -18,4 +18,10 @@ export const TOOLS: Tool[] = [
   { id: "ports", name: "Port numbers", description: "Common services", icon: "list-outline", route: "/tools/ports", category: "Reference" },
   { id: "dns", name: "DNS lookup", description: "Find domain records", icon: "globe-outline", route: "/tools/dns", category: "Lookup" },
   { id: "cisco", name: "Cisco commands", description: "Searchable cheat sheet", icon: "terminal-outline", route: "/tools/cisco", category: "Reference" },
+  { id: "speed", name: "Speed test", description: "Ping, download, upload", icon: "speedometer-outline", route: "/tools/speed", category: "Lookup" },
+  { id: "myip", name: "My public IP", description: "Provider and location", icon: "location-outline", route: "/tools/myip", category: "Lookup" },
+  { id: "scanner", name: "Network scanner", description: "Devices on your Wi-Fi", icon: "scan-outline", route: "/tools/scanner", category: "Lookup" },
+  { id: "doctor", name: "Connection doctor", description: "Find what is broken", icon: "medkit-outline", route: "/tools/doctor", category: "Lookup" },
+  { id: "guide", name: "Troubleshooting", description: "Fix it step by step", icon: "construct-outline", route: "/tools/guide", category: "Reference" },
+  { id: "journey", name: "Packet journey", description: "Watch a web request travel", icon: "paper-plane-outline", route: "/tools/journey", category: "Lookup" },
 ];

@@ -1,0 +1,27 @@
+import { useColors } from "@/constants/colors";
+import { Stack } from "expo-router";
+import { ScrollView, Text, View } from "react-native";
+
+const SECTIONS = [
+  ["What it does", "It checks your connection, shows where it breaks and suggests what to try."],
+  ["The checks", "1. Is the phone connected?\n2. Does it have a valid IP address?\n3. Does the router answer (Wi-Fi only)?\n4. Are public IP addresses reachable?\n5. Do websites load by name?"],
+  ["The results", "Green: passed.\nOrange: warning, the check isn't conclusive.\nRed: problem found."],
+  ["Internet and DNS", "Both are tested together. If IP addresses work but names don't, suspect DNS."],
+  ["After the check", "Follow the tips, check again, or share the report. On Android you can open Wi-Fi settings. The report includes your local IP."],
+  ["Limits", "The router address is guessed, and firewalls can block tests. Treat the result as a hint."],
+];
+
+export default function DoctorHelp() {
+  const c = useColors();
+  return (
+    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={{ padding: 16, gap: 20 }}>
+      <Stack.Screen options={{ title: "How it works" }} />
+      {SECTIONS.map(([title, body]) => (
+        <View key={title} style={{ gap: 6 }}>
+          <Text style={{ color: c.text, fontSize: 18, fontWeight: "700" }}>{title}</Text>
+          <Text style={{ color: c.muted, fontSize: 15, lineHeight: 22 }}>{body}</Text>
+        </View>
+      ))}
+    </ScrollView>
+  );
+}
