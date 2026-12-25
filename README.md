@@ -1,8 +1,14 @@
 # NetKit
 
-\<p align="center">   \<strong>Your Network Engineering Toolkit\</strong>   \<br />   A collection of practical networking tools, utilities, and learning resources — right in your pocket. \</p>
+### Your Network Engineering Toolkit
 
-\<p align="center">   \<img src="[https://img.shields.io/badge/Version-1.1.0-blueviolet?style=for-the-badge](https://img.shields.io/badge/Version-1.1.0-blueviolet?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/Status-Beta-orange?style=for-the-badge](https://img.shields.io/badge/Status-Beta-orange?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/Platform-Android-green?style=for-the-badge](https://img.shields.io/badge/Platform-Android-green?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/Built%20with-Expo-4630EB?style=for-the-badge](https://img.shields.io/badge/Built%20with-Expo-4630EB?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/License-MIT-blue?style=for-the-badge](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)" /> \</p>
+A collection of practical networking tools, utilities, and learning resources — right in your pocket.
+
+![Version](https://img.shields.io/badge/Version-1.1.0-blueviolet?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Beta-orange?style=for-the-badge)
+![Platform](https://img.shields.io/badge/Platform-Android-green?style=for-the-badge)
+![Built with](https://img.shields.io/badge/Built%20with-Expo-4630EB?style=for-the-badge)
+![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
 
 ---
 
@@ -10,40 +16,38 @@
 
 **NetKit** is a mobile application developed to bring essential networking tools together in one place.
 
-Designed primarily for network engineering students, IT enthusiasts, and networking professionals, NetKit simplifies everyday tasks such as subnet calculations, network diagnostics, IP lookups, and troubleshooting.
+Designed for network engineering students, IT enthusiasts, and networking professionals, NetKit simplifies everyday tasks such as subnet calculations, network diagnostics, IP lookups, and troubleshooting.
 
-Whether you're studying networking concepts, working on practical assignments (TPs), configuring a lab, or diagnosing connectivity issues, NetKit aims to provide quick and accessible solutions without switching between multiple applications.
+Whether you're studying networking concepts, working on practical assignments (TPs), configuring a lab, or diagnosing connectivity issues, NetKit provides quick and accessible solutions without switching between multiple applications.
 
 ## Features
 
-NetKit currently includes the following tools:
-
 ### Network Utilities
 
-| Tool                  | Description                                                               |
-| --------------------- | ------------------------------------------------------------------------- |
-| **Speed Test**        | Test network performance, including ping, download, and upload speeds.    |
-| **My Public IP**      | Retrieve your public IP address, ISP, and approximate location.           |
-| **Network Scanner**   | Discover devices connected to your local Wi-Fi network.                   |
-| **Connection Doctor** | Diagnose connectivity issues and identify potential problems.             |
-| **Packet Journey**    | Visualize the journey of a web request across network layers and devices. |
+| Tool | Description |
+|---|---|
+| **Speed Test** | Test network performance, including ping, download, and upload speeds. |
+| **My Public IP** | Retrieve your public IP address, ISP, and approximate location. |
+| **Network Scanner** | Discover devices connected to your local Wi-Fi network. |
+| **Connection Doctor** | Diagnose connectivity issues and identify potential problems. |
+| **Packet Journey** | Visualize how a web request travels across network layers and devices. |
 
 ### Network Calculators
 
-| Tool                  | Description                                                                                   |
-| --------------------- | --------------------------------------------------------------------------------------------- |
+| Tool | Description |
+|---|---|
 | **Subnet Calculator** | Calculate network address, broadcast address, subnet mask, usable host range, and host count. |
-| **VLSM Planner**      | Divide a network into subnets based on required host capacities.                              |
-| **Base Converter**    | Convert numbers between decimal, binary, and hexadecimal.                                     |
+| **VLSM Planner** | Divide a network into subnets based on required host capacities. |
+| **Base Converter** | Convert numbers between decimal, binary, and hexadecimal. |
 
 ### Network Reference
 
-| Tool                      | Description                                                                        |
-| ------------------------- | ---------------------------------------------------------------------------------- |
-| **Port Numbers**          | Search a reference list of commonly used network ports and services.               |
-| **DNS Lookup**            | Retrieve DNS records, including A, AAAA, CNAME, MX, NS, and TXT.                   |
-| **Cisco Commands**        | Browse a searchable Cisco IOS command cheat sheet with copy functionality.         |
-| **Troubleshooting Guide** | Follow step-by-step instructions to diagnose and solve common networking problems. |
+| Tool | Description |
+|---|---|
+| **Port Numbers** | Search a reference list of commonly used network ports and services. |
+| **DNS Lookup** | Retrieve DNS records, including A, AAAA, CNAME, MX, NS, and TXT. |
+| **Cisco Commands** | Browse a searchable Cisco IOS command cheat sheet with copy functionality. |
+| **Troubleshooting Guide** | Follow step-by-step instructions to solve common networking problems. |
 
 ### Additional Features
 
@@ -58,40 +62,38 @@ NetKit currently includes the following tools:
 
 ## Screenshots
 
-\<p align="center">
-&#x20; \<!-- Add application screenshots here -->
-\</p>
+Add your application screenshots to the `screenshots/` directory.
 
-*Application screenshots will be added as development progresses.*
+| Home Screen | Network Tools |
+|---|---|
+| ![Home Screen](screenshots/home.png) | ![Network Tools](screenshots/tools.png) |
+
+| Subnet Calculator | Speed Test |
+|---|---|
+| ![Subnet Calculator](screenshots/subnet.png) | ![Speed Test](screenshots/speed.png) |
 
 ## Technology Stack
 
-NetKit is built using modern mobile development technologies.
-
-| Technology                 | Purpose                                       |
-| -------------------------- | --------------------------------------------- |
-| React Native               | Mobile application framework                  |
-| Expo SDK 58                | Development and application build environment |
-| TypeScript                 | Type-safe application development             |
-| Expo Router                | File-based navigation                         |
-| React Native Async Storage | Local data persistence                        |
-| Expo Network               | Network information utilities                 |
-| Ionicons                   | Application icons                             |
-| EAS Build                  | Cloud application builds                      |
+| Technology | Purpose |
+|---|---|
+| React Native | Mobile application framework |
+| Expo | Development and application build environment |
+| TypeScript | Type-safe application development |
+| Expo Router | File-based navigation |
+| React Native Async Storage | Local data persistence |
+| Expo Network | Network information utilities |
+| Ionicons | Application icons |
+| EAS Build | Cloud application builds |
 
 ## Getting Started
 
-Want to run NetKit locally or contribute to its development?
-
 ### Prerequisites
-
-Make sure you have the following installed:
 
 - [Node.js](https://nodejs.org/)
 - [Git](https://git-scm.com/)
 - npm
 - An Android device or emulator
-- [Expo Go](https://expo.dev/go/) or a compatible development build, depending on the features being tested.
+- Expo Go or a compatible development build
 
 ### Installation
 
@@ -133,31 +135,21 @@ npx eas-cli@latest build --platform android --profile preview
 
 Once the build completes, EAS provides a link to download and install the APK.
 
-For more information about configuring EAS Build, refer to the [Expo documentation](https://docs.expo.dev/build/setup/).
-
 ## Project Structure
-
-The project follows an Expo Router-based architecture.
 
 ```text
 NetKit/
-│
-├── assets/                 # Images, icons and application assets
-│
-├── hooks/                  # Custom React hooks
-│
+├── assets/
+├── hooks/
 ├── src/
-│   ├── app/                # Application routes and screens
-│   │   └── tools/          # Networking tool screens
-│   │
-│   ├── components/         # Reusable UI components
-│   │
-│   └── constants/          # Application constants and tool definitions
-│
-├── app.json                # Expo application configuration
-├── eas.json                # EAS Build configuration
-├── package.json            # Dependencies and scripts
-├── tsconfig.json           # TypeScript configuration
+│   ├── app/
+│   │   └── tools/
+│   ├── components/
+│   └── constants/
+├── app.json
+├── eas.json
+├── package.json
+├── tsconfig.json
 └── README.md
 ```
 
@@ -167,10 +159,10 @@ NetKit uses device networking capabilities and external services for certain fea
 
 - Favorites and recently used tools are stored locally on the device.
 - DNS queries are sent to Google Public DNS.
-- Network diagnostic features may communicate with external services to retrieve the information they need.
+- Network diagnostic features may communicate with external services.
 - Network scanning operates on the local network and depends on Android permissions and device/network limitations.
 
-Avoid using the application to scan networks or devices without proper authorization.
+Only scan networks and devices you are authorized to inspect.
 
 ## Roadmap
 
@@ -187,8 +179,6 @@ NetKit is actively evolving. Planned improvements include:
 ## Contributing
 
 Suggestions, bug reports, and contributions are welcome!
-
-If you have an idea for a new networking tool or discover an issue:
 
 1. Fork the repository.
 2. Create a new branch.
@@ -213,8 +203,4 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 
 ---
 
-\<p align="center">
-&#x20; \<strong>NetKit\</strong>
-&#x20; \<br />
-&#x20; Built for learning. Designed for networking.
-\</p>
+**NetKit** — Built for learning. Designed for networking.
