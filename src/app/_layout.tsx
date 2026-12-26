@@ -2,9 +2,14 @@ import { useColors } from "@/constants/colors";
 import { Stack } from "expo-router";
 import * as SystemUI from "expo-system-ui";
 import { useEffect } from "react";
+import { loadTheme } from "../lib/theme";
 
 export default function Layout() {
   const c = useColors();
+
+  useEffect(() => {
+    loadTheme();
+  }, []);
 
   // Color of the window behind all screens
   useEffect(() => {

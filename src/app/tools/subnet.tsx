@@ -2,9 +2,11 @@ import { useColors } from "@/constants/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { router, Stack } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { calculateSubnet } from "../../lib/subnet";
+
+const mono = Platform.select({ ios: "Menlo", default: "monospace" });
 
 export default function Subnet() {
   const c = useColors();
@@ -63,7 +65,7 @@ export default function Subnet() {
       </View>
 
       {rows ? (
-        <View style={[styles.results, { backgroundColor: c.card, borderColor: c.line }]}>
+        <View style={[styles.results, { borderTopColor: c.line }]}>
           {rows.map(([label, value]) => (
             <View key={label} style={[styles.row, { borderBottomColor: c.line }]}>
               <Text style={{ color: c.muted }}>{label}</Text>
@@ -79,10 +81,10 @@ export default function Subnet() {
 }
 
 const styles = StyleSheet.create({
-  page: { padding: 16, gap: 20 },
+  page: { padding: 16, gap: 24 },
   inputs: { flexDirection: "row", gap: 12 },
-  input: { marginTop: 6, padding: 12, borderRadius: 12, borderWidth: 1, fontSize: 16 },
-  results: { borderRadius: 12, borderWidth: 1, paddingHorizontal: 14 },
-  row: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
-  value: { fontWeight: "600", flexShrink: 1, textAlign: "right" },
+  input: { marginTop: 6, padding: 12, borderRadius: 6, borderWidth: 1, fontSize: 16, fontFamily: mono },
+  results: { borderTopWidth: 1 },
+  row: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingVertical: 14, borderBottomWidth: 1 },
+  value: { fontFamily: mono, fontSize: 15, flexShrink: 1, textAlign: "right" },
 });

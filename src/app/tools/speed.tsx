@@ -2,12 +2,15 @@ import Gauge from "@/components/Gauge";
 import { useColors } from "@/constants/colors";
 import { testDownload, testPing, testUpload } from "@/lib/speed";
 import { Ionicons } from "@expo/vector-icons";
+import * as Network from "expo-network";
 import { router, Stack } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSetting } from "../../../hooks/useSetting";
 
 export default function Speed() {
   const c = useColors();
+  const [warnData] = useSetting("warnData", true);
   const [live, setLive] = useState(0);
   const [ping, setPing] = useState("-");
   const [down, setDown] = useState(0);
@@ -36,6 +39,19 @@ export default function Speed() {
     setStep("");
   };
 
+  // Ask first when the phone is on mobile data
+  const confirmStart = async () => {
+    const state = await Network.getNetworkStateAsync().catch(() => null);
+    if (warnData && state?.type === Network.NetworkStateType.CELLULAR) {
+      Alert.alert("You're on mobile data", "A speed test can use a lot of data.", [
+        { text: "Cancel", style: "cancel" },
+        { text: "Start anyway", onPress: start },
+      ]);
+    } else {
+      start();
+    }
+  };
+
   return (
     <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.page}>
       <Stack.Screen
@@ -58,7 +74,7 @@ export default function Speed() {
       </View>
 
       <Pressable
-        onPress={start}
+        onPress={confirmStart}
         disabled={step !== ""}
         style={[styles.button, { backgroundColor: c.accent, opacity: step ? 0.5 : 1 }]}
       >
@@ -72,5 +88,5 @@ export default function Speed() {
 const styles = StyleSheet.create({
   page: { padding: 16, gap: 18, alignItems: "center" },
   row: { flexDirection: "row", gap: 32 },
-  button: { alignSelf: "stretch", padding: 16, borderRadius: 12, alignItems: "center" },
+  button: { alignSelf: "stretch", padding: 16, borderRadius: 6, alignItems: "center" },
 });

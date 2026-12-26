@@ -1,14 +1,17 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useEffect, useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 
 export function useStoredList(key: string) {
   const [list, setList] = useState<string[]>([]);
 
-  useEffect(() => {
-    AsyncStorage.getItem(key)
-      .then((value) => value && setList(JSON.parse(value)))
-      .catch(() => {});
-  }, [key]);
+  useFocusEffect(
+    useCallback(() => {
+      AsyncStorage.getItem(key)
+        .then((value) => setList(value ? JSON.parse(value) : []))
+        .catch(() => {});
+    }, [key])
+  );
 
   const update = (change: (old: string[]) => string[]) =>
     setList((old) => {

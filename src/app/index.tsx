@@ -7,17 +7,22 @@ import { Ionicons } from "@expo/vector-icons";
 import { Href, router, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, SectionList, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSetting } from "../../hooks/useSetting";
 import { useStoredList } from "../../hooks/useStoredLists";
 
 export default function Index() {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<string>("All");
+  const [picked, setCategory] = useState<string | null>(null);
+  const [defaultCategory] = useSetting<string>("defaultCategory", "All");
+  const [showTip] = useSetting("showTip", true);
+  const [showRecent] = useSetting("showRecent", true);
   const [favorites, setFavorites] = useStoredList("favorites");
   const [recent, setRecent] = useStoredList("recent");
+  const category = picked ?? defaultCategory;
 
   const open = (tool: Tool) => {
     setRecent((old) => [tool.id, ...old.filter((id) => id !== tool.id)].slice(0, 3));
@@ -35,11 +40,20 @@ export default function Index() {
   ).sort((a, b) => Number(favorites.includes(b.id)) - Number(favorites.includes(a.id)));
 
   const recentTools = recent.flatMap((id) => TOOLS.filter((t) => t.id === id));
-  const browsing = !search && category === "All"; // no filter active
+  const browsing = !search && (category === "All" || category === defaultCategory);
+
+  const sections = CATEGORIES.filter((name) => name !== "All")
+    .map((name) => ({ title: name, data: results.filter((t) => t.category === name) }))
+    .filter((section) => section.data.length > 0);
 
   const header = (
     <View style={styles.header}>
-      <Text style={[styles.title, { color: c.text }]}>NetKit</Text>
+      <View style={styles.top}>
+        <Text style={[styles.title, { color: c.text }]}>NetKit</Text>
+        <Pressable onPress={() => router.push("/settings" as Href)} hitSlop={10} accessibilityLabel="Settings">
+          <Ionicons name="settings-outline" size={24} color={c.text} />
+        </Pressable>
+      </View>
       <NetworkCard />
 
       <View style={styles.group}>
@@ -69,7 +83,7 @@ export default function Index() {
         </ScrollView>
       </View>
 
-      {browsing && recentTools.length > 0 && (
+      {showRecent && browsing && recentTools.length > 0 && (
         <View style={styles.group}>
           <Text style={[styles.heading, { color: c.text }]}>Recently used</Text>
           <View style={styles.recent}>
@@ -83,9 +97,9 @@ export default function Index() {
         </View>
       )}
 
-      <Text style={[styles.heading, { color: c.text }]}>
-        {browsing ? "All tools" : `Results (${results.length})`}
-      </Text>
+      {!browsing && (
+        <Text style={[styles.heading, { color: c.text }]}>Results ({results.length})</Text>
+      )}
     </View>
   );
 
@@ -93,24 +107,25 @@ export default function Index() {
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="auto" />
-      <FlatList
-        data={results}
+      <SectionList
+        sections={sections}
         keyExtractor={(item) => item.id}
-        numColumns={2}
+        stickySectionHeadersEnabled={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: 10, paddingBottom: insets.bottom + 24 }}
         ListHeaderComponent={header}
         ListEmptyComponent={<Text style={[styles.empty, { color: c.muted }]}>No tool found.</Text>}
-        ListFooterComponent={<View style={styles.footer}><TipCard /></View>}
+        ListFooterComponent={showTip ? <View style={styles.footer}><TipCard /></View> : null}
+        renderSectionHeader={({ section }) => (
+          <Text style={[styles.section, { color: c.muted }]}>{section.title}</Text>
+        )}
         renderItem={({ item }) => (
-          <View style={{ width: "50%" }}>
-            <ToolCard
-              tool={item}
-              favorite={favorites.includes(item.id)}
-              onPress={() => open(item)}
-              onStar={() => toggle(item.id)}
-            />
-          </View>
+          <ToolCard
+            tool={item}
+            favorite={favorites.includes(item.id)}
+            onPress={() => open(item)}
+            onStar={() => toggle(item.id)}
+          />
         )}
       />
     </View>
@@ -118,14 +133,16 @@ export default function Index() {
 }
 
 const styles = StyleSheet.create({
-  header: { paddingHorizontal: 6, paddingTop: 8, paddingBottom: 4, gap: 24 }, // space between sections
-  group: { gap: 10 }, // space inside a section
+  header: { paddingHorizontal: 6, paddingTop: 8, paddingBottom: 4, gap: 24 },
+  top: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  group: { gap: 10 },
   title: { fontSize: 32, fontWeight: "700" },
-  search: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1 },
+  search: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, borderRadius: 6, borderWidth: 1 },
   input: { flex: 1, paddingVertical: 12, fontSize: 16 },
   chips: { gap: 8 },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20 },
+  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
   heading: { fontSize: 18, fontWeight: "700" },
+  section: { fontSize: 13, fontWeight: "600", paddingHorizontal: 6, paddingTop: 20, paddingBottom: 2 },
   recent: { flexDirection: "row" },
   recentItem: { width: "33.33%", alignItems: "center", gap: 6 },
   recentName: { fontSize: 12 },
