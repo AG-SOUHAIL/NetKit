@@ -2,7 +2,7 @@
   "expo": {
     "name": "NetKit",
     "slug": "NetKit",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon1.png",
     "scheme": "netkit",
@@ -11,7 +11,7 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
-      "package": "com.yourname.netkit",
+      "package": "com.souhail.netkit.preview",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/icon1.png",
         "backgroundColor": "#0F172A"
@@ -28,7 +28,7 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/icon1.png",
           "imageWidth": 76
         }
       ]

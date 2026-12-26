@@ -62,8 +62,6 @@ Whether you're studying networking concepts, working on practical assignments (T
 
 ## Screenshots
 
-Add your application screenshots to the `screenshots/` directory.
-
 | Home Screen | Network Tools |
 |---|---|
 | ![Home Screen](screenshots/home.jpeg) | ![Network Tools](screenshots/tools.jpeg) |
