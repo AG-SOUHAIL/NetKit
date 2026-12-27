@@ -1,3 +1,5 @@
+import CopyRow, { mono } from "@/components/CopyRow";
+import ShareButton from "@/components/ShareButton";
 import { useColors } from "@/constants/colors";
 import { planVlsm } from "@/lib/vlsm";
 import { Ionicons } from "@expo/vector-icons";
@@ -54,14 +56,20 @@ export default function Vlsm() {
         <>
           <Text style={{ color: c.muted }}>Base network {plan.network}, {plan.free} addresses left</Text>
           {plan.subnets.map((s) => (
-            <View key={s.network} style={[styles.card, { backgroundColor: c.card, borderColor: c.line }]}>
-              <Text selectable style={[styles.title, { color: c.text }]}>{s.network}/{s.prefix}</Text>
-              <Text style={{ color: c.accent }}>{s.need} hosts needed, {s.hosts} available</Text>
-              <Text selectable style={{ color: c.muted }}>Mask: {s.mask}</Text>
-              <Text selectable style={{ color: c.muted }}>Range: {s.firstHost} to {s.lastHost}</Text>
-              <Text selectable style={{ color: c.muted }}>Broadcast: {s.broadcast}</Text>
+            <View key={s.network} style={[styles.block, { borderTopColor: c.accent }]}>
+              <Text style={{ color: c.muted, paddingTop: 10 }}>{s.need} hosts needed, {s.hosts} available</Text>
+              <CopyRow label="Network" value={`${s.network}/${s.prefix}`} />
+              <CopyRow label="Mask" value={s.mask} />
+              <CopyRow label="First host" value={s.firstHost} />
+              <CopyRow label="Last host" value={s.lastHost} />
+              <CopyRow label="Broadcast" value={s.broadcast} />
             </View>
           ))}
+          <ShareButton
+            message={plan.subnets
+              .map((s) => `${s.network}/${s.prefix} (${s.need} hosts)\nMask: ${s.mask}\nRange: ${s.firstHost} - ${s.lastHost}\nBroadcast: ${s.broadcast}`)
+              .join("\n\n")}
+          />
         </>
       )}
     </ScrollView>
@@ -71,7 +79,6 @@ export default function Vlsm() {
 const styles = StyleSheet.create({
   page: { padding: 16, gap: 16 },
   inputs: { flexDirection: "row", gap: 12 },
-  input: { marginTop: 6, padding: 12, borderRadius: 12, borderWidth: 1, fontSize: 16 },
-  card: { padding: 14, borderRadius: 12, borderWidth: 1, gap: 4 },
-  title: { fontSize: 18, fontWeight: "700" },
+  input: { marginTop: 6, padding: 12, borderRadius: 6, borderWidth: 1, fontSize: 16, fontFamily: mono },
+  block: { borderTopWidth: 2 },
 });

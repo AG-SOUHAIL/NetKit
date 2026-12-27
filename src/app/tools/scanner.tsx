@@ -68,10 +68,17 @@ export default function Scanner() {
         const devices: Found[] = [];
         setData({ myIp, time: "", devices: [], gone: [] });
 
+        const gateway = await checkHost(`${base}.1`); // before the burst
+        if (id !== run.current) return; // stopped
+
         for (let start = 1; start <= 254; start += 10) {
           const ips = Array.from({ length: Math.min(10, 255 - start) }, (_, i) => `${base}.${start + i}`);
           const results = await Promise.all(
-            ips.map(async (a) => (await checkHost(a)) ?? (a === myIp ? { ip: a, ports: [] } : null))
+            ips.map(async (a) =>
+              a === `${base}.1`
+                ? gateway ?? { ip: a, ports: [] } // keep the router listed
+                : (await checkHost(a)) ?? (a === myIp ? { ip: a, ports: [] } : null)
+            )
           );
           if (id !== run.current) return; // stopped
           for (const d of results) {

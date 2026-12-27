@@ -1,3 +1,4 @@
+import { mono } from "@/components/CopyRow";
 import { useColors } from "@/constants/colors";
 import { PORTS } from "@/constants/ports";
 import { Ionicons } from "@expo/vector-icons";
@@ -61,8 +62,8 @@ export default function Ports() {
 }
 
 const styles = StyleSheet.create({
-  search: { margin: 16, padding: 12, borderRadius: 12, borderWidth: 1, fontSize: 16 },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
-  port: { width: 56, fontSize: 18, fontWeight: "700" },
+  search: { margin: 16, padding: 12, borderRadius: 6, borderWidth: 1, fontSize: 16 },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14, borderBottomWidth: 1 },
+  port: { width: 56, fontSize: 17, fontFamily: mono },
   name: { fontSize: 16, fontWeight: "600" },
 });

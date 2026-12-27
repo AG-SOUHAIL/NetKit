@@ -39,7 +39,13 @@ export function probe(host: string, port: number) {
 }
 
 export async function checkHost(ip: string): Promise<Device | null> {
-  const states = await Promise.all(QUICK.map((port) => probe(ip, port)));
+  let states: Awaited<ReturnType<typeof probe>>[] = [];
+  if (ip.endsWith(".1")) {
+    // Router: one port at a time, so it doesn't see a burst
+    for (const port of QUICK) states.push(await probe(ip, port));
+  } else {
+    states = await Promise.all(QUICK.map((port) => probe(ip, port)));
+  }
   if (states.every((s) => s === "none")) return null;
   return { ip, ports: QUICK.filter((_, i) => states[i] === "open") };
 }

@@ -33,15 +33,18 @@ export async function diagnose(report: (step: Step) => void) {
   }
   add("IP address", "ok", ip);
 
+  // Tested first, because it also tells us about the router
+  const byIp = await anyLoads(["https://1.1.1.1/cdn-cgi/trace", "https://8.8.8.8/resolve?name=google.com"]);
+
   if (wifi) {
     const base = ip.split(".").slice(0, 3).join(".");
     const tries = [1, 254].flatMap((host) => [53, 80, 443].map((port) => probe(`${base}.${host}`, port)));
     const answered = (await Promise.all(tries)).some((s) => s !== "none");
-    add("Router", answered ? "ok" : "warn", answered ? "The router answers." : "No answer at .1 or .254. It may use another address or ignore requests.");
+    if (answered) add("Router", "ok", "The router answers.");
+    else if (byIp) add("Router", "ok", "It ignored direct requests, but your internet works through it.");
+    else add("Router", "warn", "No answer at .1 or .254. It may use another address or ignore requests.");
   }
 
-  // Run both tests before judging
-  const byIp = await anyLoads(["https://1.1.1.1/cdn-cgi/trace", "https://8.8.8.8/resolve?name=google.com"]);
   const byName = await anyLoads(["https://www.google.com/generate_204", "https://www.cloudflare.com"]);
 
   if (byIp) add("Internet", "ok", "Public servers are reachable by IP address.");

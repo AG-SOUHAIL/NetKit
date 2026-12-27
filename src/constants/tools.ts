@@ -24,4 +24,7 @@ export const TOOLS: Tool[] = [
   { id: "doctor", name: "Connection doctor", description: "Find what is broken", icon: "medkit-outline", route: "/tools/doctor", category: "Lookup" },
   { id: "guide", name: "Troubleshooting", description: "Fix it step by step", icon: "construct-outline", route: "/tools/guide", category: "Reference" },
   { id: "journey", name: "Packet journey", description: "Watch a web request travel", icon: "paper-plane-outline", route: "/tools/journey", category: "Lookup" },
+  { id: "ping", name: "Ping", description: "Is a host reachable?", icon: "pulse-outline", route: "/tools/ping", category: "Lookup" },
+  { id: "toolbox", name: "Unit toolbox", description: "Data, masks, dBm, text and time", icon: "swap-horizontal-outline", route: "/tools/toolbox", category: "Converters" },
+  { id: "whois", name: "WHOIS lookup", description: "Who holds a domain or IP", icon: "globe-outline", route: "/tools/whois", category: "Lookup" },
 ];

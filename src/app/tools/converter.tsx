@@ -1,3 +1,4 @@
+import CopyRow, { mono } from "@/components/CopyRow";
 import { useColors } from "@/constants/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { router, Stack } from "expo-router";
@@ -22,6 +23,7 @@ export default function Converter() {
   const clean = input.text.replace(/\s/g, "");
   const number = source.valid.test(clean) ? parseInt(clean, source.base) : NaN;
   const ok = Number.isSafeInteger(number);
+  const format = (base: number) => number.toString(base).toUpperCase();
 
   return (
     <ScrollView
@@ -45,7 +47,7 @@ export default function Converter() {
           <Text style={{ color: c.muted }}>{label}</Text>
           <TextInput
             style={[styles.input, { color: c.text, backgroundColor: c.card, borderColor: c.line }]}
-            value={input.base === base ? input.text : ok ? number.toString(base).toUpperCase() : ""}
+            value={input.base === base ? input.text : ok ? format(base) : ""}
             onChangeText={(text) => setInput({ base, text })}
             keyboardType={base === 16 ? "default" : "number-pad"}
             autoCapitalize="characters"
@@ -54,8 +56,16 @@ export default function Converter() {
         </View>
       ))}
 
-      {!ok && clean !== "" && (
-        <Text style={{ color: c.muted }}>That isn’t a valid {source.label.toLowerCase()} number, or it is too large.</Text>
+      {ok ? (
+        <View>
+          {BASES.map(({ label, base }) => (
+            <CopyRow key={base} label={label} value={format(base)} />
+          ))}
+        </View>
+      ) : (
+        clean !== "" && (
+          <Text style={{ color: c.muted }}>That isn’t a valid {source.label.toLowerCase()} number, or it is too large.</Text>
+        )
       )}
     </ScrollView>
   );
@@ -63,5 +73,5 @@ export default function Converter() {
 
 const styles = StyleSheet.create({
   page: { padding: 16, gap: 16 },
-  input: { marginTop: 6, padding: 12, borderRadius: 12, borderWidth: 1, fontSize: 20 },
+  input: { marginTop: 6, padding: 12, borderRadius: 6, borderWidth: 1, fontSize: 20, fontFamily: mono },
 });
