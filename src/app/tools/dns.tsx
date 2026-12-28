@@ -1,41 +1,82 @@
 import { useColors } from "@/constants/colors";
-import { DnsRecord, lookup, RECORD_TYPES, RecordType } from "@/lib/dns";
+import { DnsRecord, lookup, lookupServer, RECORD_TYPES, RecordType } from "@/lib/dns";
 import { Ionicons } from "@expo/vector-icons";
 import { router, Stack } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+type Result = { title: string; records: DnsRecord[]; error: string; time: number };
+
 const typeName = (n: number) =>
   Object.entries(RECORD_TYPES).find(([, value]) => value === n)?.[0] ?? `Type ${n}`;
+
+// Writes a value the same way for both servers, so they can be compared
+function normal(r: DnsRecord) {
+  const text = r.data.replace(/"/g, "").replace(/\.$/, "");
+  if (r.type === 16) return text;
+  if (r.type !== 28) return text.toLowerCase();
+  const [head, tail] = text.split("::");
+  const a = head ? head.split(":") : [];
+  const b = tail ? tail.split(":") : [];
+  return [...a, ...Array(8 - a.length - b.length).fill("0"), ...b].map((x) => parseInt(x, 16).toString(16)).join(":");
+}
+
+async function ask(title: string, query: () => Promise<DnsRecord[]>): Promise<Result> {
+  const begin = Date.now();
+  try {
+    const records = await query();
+    return { title, records, error: "", time: Date.now() - begin };
+  } catch (e) {
+    const error = e instanceof Error ? e.message : "The query failed.";
+    return { title, records: [], error, time: Date.now() - begin };
+  }
+}
 
 export default function Dns() {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const [domain, setDomain] = useState("google.com");
+  const [server, setServer] = useState("");
   const [type, setType] = useState<RecordType>("A");
-  const [records, setRecords] = useState<DnsRecord[] | null>(null);
-  const [message, setMessage] = useState("");
+  const [results, setResults] = useState<Result[]>([]);
+  const [verdict, setVerdict] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const clear = () => {
+    setResults([]);
+    setVerdict("");
+  };
 
   const search = async () => {
     // Remove "https://" and anything after the domain
     const name = domain.trim().replace(/^https?:\/\//i, "").split("/")[0];
+    const custom = server.trim();
     if (!name || loading) return;
 
     setLoading(true);
-    setRecords(null);
-    setMessage("");
-    try {
-      const found = await lookup(name, type);
-      setRecords(found);
-      if (!found.length) setMessage(`No ${type} record found.`);
-    } catch (error) {
-      const text = error instanceof Error ? error.message : "";
-      setMessage(text.startsWith("This") || text.startsWith("The") ? text : "Check your internet connection and try again.");
+    clear();
+    const jobs = [ask("Google", () => lookup(name, type))];
+    if (custom) jobs.unshift(ask(custom, () => lookupServer(custom, name, type)));
+    const found = await Promise.all(jobs);
+    setResults(found);
+
+    if (found.length === 2) {
+      const [mine, google] = found;
+      const values = (r: Result) =>
+        r.records.filter((x) => x.type === RECORD_TYPES[type]).map(normal).sort().join("|");
+      setVerdict(
+        mine.error || google.error
+          ? "One query failed, see below."
+          : values(mine) === values(google)
+            ? "Both servers give the same answer."
+            : "The answers differ. This can be normal (CDN, internal names) or a DNS problem."
+      );
     }
     setLoading(false);
   };
+
+  const input = [styles.input, { color: c.text, backgroundColor: c.card, borderColor: c.line }];
 
   return (
     <ScrollView
@@ -55,10 +96,21 @@ export default function Dns() {
       />
 
       <TextInput
-        style={[styles.input, { color: c.text, backgroundColor: c.card, borderColor: c.line }]}
+        style={input}
         value={domain}
         onChangeText={setDomain}
         placeholder="example.com"
+        placeholderTextColor={c.muted}
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType="url"
+        onSubmitEditing={search}
+      />
+      <TextInput
+        style={input}
+        value={server}
+        onChangeText={setServer}
+        placeholder="DNS server to compare, e.g. 192.168.1.1"
         placeholderTextColor={c.muted}
         autoCapitalize="none"
         autoCorrect={false}
@@ -73,8 +125,7 @@ export default function Dns() {
             disabled={loading}
             onPress={() => {
               setType(t);
-              setRecords(null);
-              setMessage("");
+              clear();
             }}
             style={[styles.chip, { backgroundColor: type === t ? c.accent : c.card }]}
           >
@@ -87,12 +138,19 @@ export default function Dns() {
         {loading ? <ActivityIndicator color={c.bg} /> : <Text style={{ color: c.bg, fontWeight: "700" }}>Look up</Text>}
       </Pressable>
 
-      {message !== "" && <Text style={{ color: c.muted }}>{message}</Text>}
+      {verdict !== "" && <Text style={{ color: c.text, fontWeight: "700" }}>{verdict}</Text>}
 
-      {records?.map((r, i) => (
-        <View key={i} style={[styles.card, { backgroundColor: c.card, borderColor: c.line }]}>
-          <Text selectable style={{ color: c.text, fontSize: 16, fontWeight: "600" }}>{r.data}</Text>
-          <Text style={{ color: c.muted }}>{typeName(r.type)}, TTL {r.TTL} s</Text>
+      {results.map((result) => (
+        <View key={result.title} style={{ gap: 8 }}>
+          <Text style={{ color: c.muted }}>{result.title} · {result.time} ms</Text>
+          {result.error !== "" && <Text style={{ color: c.muted }}>{result.error}</Text>}
+          {!result.error && !result.records.length && <Text style={{ color: c.muted }}>No {type} record found.</Text>}
+          {result.records.map((r, i) => (
+            <View key={i} style={[styles.card, { backgroundColor: c.card, borderColor: c.line }]}>
+              <Text selectable style={{ color: c.text, fontSize: 16, fontWeight: "600" }}>{r.data}</Text>
+              <Text style={{ color: c.muted }}>{typeName(r.type)}, TTL {r.TTL} s</Text>
+            </View>
+          ))}
         </View>
       ))}
     </ScrollView>

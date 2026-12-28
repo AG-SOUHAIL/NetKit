@@ -4,11 +4,12 @@ import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const SECTIONS = [
-  ["What it does", "It checks whether a host answers and how long it takes, using four attempts."],
-  ["TCP ping and classic ping", "The ping command on a computer uses ICMP echo messages. This tool times a TCP connection to a port instead."],
-  ["The port", "443 is HTTPS, 80 is HTTP, 53 is DNS and 22 is SSH. A refused connection still counts as a reply, because the host answered."],
-  ["Reading the times", "Lower is faster. A big gap between the minimum and maximum suggests an unstable connection."],
-  ["No reply", "The host may be off, unreachable or behind a firewall that silently drops the connection. A mistyped name gives the same result."],
+  ["What it does", "It checks whether a host answers, shows the path to it and tests TCP ports."],
+  ["Ping", "Sends four ICMP echo requests, like the ping command on a computer. It shows the address that replied and the time."],
+  ["Traceroute", "Sends pings with a growing TTL to reveal each router on the way. Hop times are measured by pinging each router directly, so they are approximate."],
+  ["TCP port", "Tries a TCP connection to one port. \"open\" means a service accepted it, \"closed\" means the host refused it."],
+  ["No reply or *", "The device may be off or unreachable, or it may ignore ping. A * in a traceroute isn't necessarily a fault."],
+  ["Reading the times", "Lower is faster. Large differences between attempts suggest an unstable connection."],
 ];
 
 export default function PingHelp() {

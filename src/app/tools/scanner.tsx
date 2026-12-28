@@ -1,15 +1,19 @@
 import { useColors } from "@/constants/colors";
 import { checkHost, Device, guessType, service } from "@/lib/scanner";
+import { calculateSubnet } from "@/lib/subnet";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Network from "expo-network";
 import { Href, router, Stack, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Found = Device & { isNew: boolean };
-type Saved = { myIp: string; time: string; devices: Found[]; gone: string[] };
+type Saved = { myIp: string; time: string; devices: Found[]; gone: string[]; range?: string; router?: string };
+
+const toNumber = (ip: string) => ip.split(".").reduce((t, p) => t * 256 + Number(p), 0);
+const toIp = (n: number) => [24, 16, 8, 0].map((s) => (n >>> s) & 255).join(".");
 
 const RISKS: Record<number, string> = {
   23: "Telnet sends passwords without encryption.",
@@ -32,6 +36,8 @@ export default function Scanner() {
   const [data, setData] = useState<Saved>({ myIp: "", time: "", devices: [], gone: [] });
   const [names, setNames] = useState<Record<string, string>>({});
   const [filter, setFilter] = useState("All");
+  const [range, setRange] = useState("");
+  const [routerIp, setRouterIp] = useState("");
   const [percent, setPercent] = useState(0);
   const [message, setMessage] = useState("");
   const [scanning, setScanning] = useState(false);
@@ -58,24 +64,32 @@ export default function Scanner() {
     setPercent(0);
     try {
       const state = await Network.getNetworkStateAsync();
+      const myIp = await Network.getIpAddressAsync();
+      const [address, prefix = "24"] = (range.trim() || `${myIp}/24`).split("/");
+      const net = calculateSubnet(address, prefix);
+
       if (state.type !== Network.NetworkStateType.WIFI) {
         setMessage("Connect to Wi-Fi first.");
+      } else if (!net || Number(prefix) < 22) {
+        setMessage("Use a range like 192.168.1.0/24 (/22 to /32).");
       } else {
-        const myIp = await Network.getIpAddressAsync();
-        const base = myIp.split(".").slice(0, 3).join("."); // assumes a /24
-        const stored = await AsyncStorage.getItem(`lastScan:${base}`);
+        const name = `${net.network}/${prefix}`;
+        const gatewayIp = routerIp.trim() || net.firstHost;
+        const first = toNumber(net.firstHost);
+        const all = Array.from({ length: toNumber(net.lastHost) - first + 1 }, (_, i) => toIp(first + i));
+        const stored = await AsyncStorage.getItem(`lastScan:${name}`);
         const before: string[] | null = stored ? JSON.parse(stored) : null;
         const devices: Found[] = [];
-        setData({ myIp, time: "", devices: [], gone: [] });
+        const base = { myIp, range: name, router: gatewayIp };
+        setData({ ...base, time: "", devices: [], gone: [] });
 
-        const gateway = await checkHost(`${base}.1`); // before the burst
+        const gateway = all.includes(gatewayIp) ? await checkHost(gatewayIp, true) : null; // before the burst
         if (id !== run.current) return; // stopped
 
-        for (let start = 1; start <= 254; start += 10) {
-          const ips = Array.from({ length: Math.min(10, 255 - start) }, (_, i) => `${base}.${start + i}`);
+        for (let start = 0; start < all.length; start += 10) {
           const results = await Promise.all(
-            ips.map(async (a) =>
-              a === `${base}.1`
+            all.slice(start, start + 10).map(async (a) =>
+              a === gatewayIp
                 ? gateway ?? { ip: a, ports: [] } // keep the router listed
                 : (await checkHost(a)) ?? (a === myIp ? { ip: a, ports: [] } : null)
             )
@@ -84,14 +98,14 @@ export default function Scanner() {
           for (const d of results) {
             if (d) devices.push({ ...d, isNew: before !== null && !before.includes(d.ip) });
           }
-          setData({ myIp, time: "", devices: [...devices], gone: [] });
-          setPercent(Math.round(((start + ips.length - 1) / 254) * 100));
+          setData({ ...base, time: "", devices: [...devices], gone: [] });
+          setPercent(Math.round((Math.min(start + 10, all.length) / all.length) * 100));
         }
 
         const now = devices.map((d) => d.ip);
-        const done = { myIp, time: new Date().toLocaleString(), devices, gone: (before ?? []).filter((ip) => !now.includes(ip)) };
+        const done = { ...base, time: new Date().toLocaleString(), devices, gone: (before ?? []).filter((ip) => !now.includes(ip)) };
         setData(done);
-        await AsyncStorage.setItem(`lastScan:${base}`, JSON.stringify(now));
+        await AsyncStorage.setItem(`lastScan:${name}`, JSON.stringify(now));
         await AsyncStorage.setItem("lastResults", JSON.stringify(done));
       }
     } catch {
@@ -113,10 +127,10 @@ export default function Scanner() {
     ]);
 
   const label = (d: Device) =>
-    names[d.ip] || (d.ip === data.myIp ? "This phone" : d.ip.endsWith(".1") ? "Router (likely)" : guessType(d));
+    names[d.ip] || (d.ip === data.myIp ? "This phone" : d.ip === data.router ? "Router (likely)" : guessType(d));
   // The icon follows the detected type, even after renaming
   const kind = (d: Device) =>
-    d.ip === data.myIp ? "This phone" : d.ip.endsWith(".1") ? "Router" : guessType(d);
+    d.ip === data.myIp ? "This phone" : d.ip === data.router ? "Router" : guessType(d);
 
   const shown = data.devices.filter((d) =>
     filter === "New" ? d.isNew : filter === "Open ports" ? d.ports.length > 0 : true
@@ -135,7 +149,7 @@ export default function Scanner() {
   const card = [styles.card, { backgroundColor: c.card, borderColor: c.line }];
 
   return (
-    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 24 }]}>
+    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 24 }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen
         options={{
           title: "Network scanner",
@@ -148,9 +162,23 @@ export default function Scanner() {
       />
 
       <View style={card}>
-        <Text style={{ color: c.muted }}>
-          {data.myIp ? `Network ${data.myIp.split(".").slice(0, 3).join(".")}.0/24` : "Your Wi-Fi network"}
-        </Text>
+        <Text style={{ color: c.muted }}>{data.range ? `Network ${data.range}` : "Your Wi-Fi network"}</Text>
+        {([
+          [range, setRange, "Range, e.g. 192.168.1.0/24 (empty = yours)"],
+          [routerIp, setRouterIp, "Router IP (empty = first address)"],
+        ] as const).map(([value, set, hint]) => (
+          <TextInput
+            key={hint}
+            value={value}
+            onChangeText={set}
+            editable={!scanning}
+            placeholder={hint}
+            placeholderTextColor={c.muted}
+            keyboardType="numbers-and-punctuation"
+            autoCorrect={false}
+            style={[styles.input, { color: c.text, borderColor: c.line }]}
+          />
+        ))}
         <View style={styles.stats}>
           {stats.map(([name, value]) => (
             <View key={name} style={{ alignItems: "center", flex: 1 }}>
@@ -168,7 +196,7 @@ export default function Scanner() {
           {scanning ? `Scanning… ${percent}%` : message || (data.time ? `Last scan: ${data.time}` : "Not scanned yet")}
         </Text>
         <Pressable onPress={scanning ? stop : warn} style={[styles.button, { backgroundColor: c.accent }]}>
-          <Text style={{ color: c.bg, fontWeight: "700" }}>{scanning ? "Stop" : "Scan my network"}</Text>
+          <Text style={{ color: c.bg, fontWeight: "700" }}>{scanning ? "Stop" : "Scan"}</Text>
         </Pressable>
       </View>
 
@@ -225,6 +253,7 @@ export default function Scanner() {
 const styles = StyleSheet.create({
   page: { padding: 16, gap: 12 },
   card: { padding: 14, borderRadius: 16, borderWidth: 1, gap: 12 },
+  input: { padding: 10, borderRadius: 10, borderWidth: 1 },
   stats: { flexDirection: "row" },
   track: { height: 8, borderRadius: 4 },
   button: { padding: 14, borderRadius: 12, alignItems: "center" },

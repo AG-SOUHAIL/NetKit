@@ -1,5 +1,6 @@
 import { PORTS } from "@/constants/ports";
 import TcpSocket from "react-native-tcp-socket";
+import { ping } from "../../modules/net-ping";
 
 const QUICK = [22, 23, 53, 80, 443, 445, 3389, 5555, 8080, 62078];
 const FULL = [21, 22, 23, 25, 53, 80, 110, 139, 143, 443, 445, 515, 554, 631, 993, 995, 1883, 3306, 3389, 5000, 5555, 8000, 8080, 8443, 9100, 62078];
@@ -38,15 +39,16 @@ export function probe(host: string, port: number) {
   });
 }
 
-export async function checkHost(ip: string): Promise<Device | null> {
+export async function checkHost(ip: string, isRouter = false): Promise<Device | null> {
+  const alive = ping(ip).then((r) => r.kind === "reply").catch(() => false);
   let states: Awaited<ReturnType<typeof probe>>[] = [];
-  if (ip.endsWith(".1")) {
-    // Router: one port at a time, so it doesn't see a burst
+  if (isRouter) {
+    // One port at a time, so the router doesn't see a burst
     for (const port of QUICK) states.push(await probe(ip, port));
   } else {
     states = await Promise.all(QUICK.map((port) => probe(ip, port)));
   }
-  if (states.every((s) => s === "none")) return null;
+  if (states.every((s) => s === "none") && !(await alive)) return null;
   return { ip, ports: QUICK.filter((_, i) => states[i] === "open") };
 }
 

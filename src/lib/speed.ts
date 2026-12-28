@@ -2,6 +2,7 @@ const SERVER = "https://speed.cloudflare.com";
 const WARMUP = 2000; // ms ignored in the final result
 const MEASURE = 6000; // ms measured
 const WORKERS = 4; // requests running at the same time
+const WINDOW = 2000; // ms averaged for the live speed
 
 type Live = (mbps: number) => void;
 
@@ -10,13 +11,13 @@ const toMbps = (bytes: number, ms: number) => (bytes * 8) / (ms / 1000) / 1_000_
 // XMLHttpRequest reports progress while the data is still moving
 function measure(upload: boolean, onLive: Live) {
   return new Promise<number>((resolve, reject) => {
-    const size = upload ? 2_000_000 : 10_000_000;
+    const size = upload ? 1_000_000 : 10_000_000;
     const body = upload ? "0".repeat(size) : null;
     const active = new Set<XMLHttpRequest>();
     const started = Date.now();
     let total = 0;
     let mark: { time: number; total: number } | null = null; // end of warm-up
-    let previous = { time: started, total: 0 };
+    const history = [{ time: started, total: 0 }];
     let running = true;
 
     const send = () => {
@@ -47,11 +48,12 @@ function measure(upload: boolean, onLive: Live) {
       xhr.send(body);
     };
 
-    // Live speed, 4 times per second
+    // Live speed, 4 times per second, averaged over the last 2 seconds
     const sampler = setInterval(() => {
       const now = Date.now();
-      onLive(toMbps(total - previous.total, now - previous.time));
-      previous = { time: now, total };
+      history.push({ time: now, total });
+      while (history.length > 2 && now - history[0].time > WINDOW) history.shift();
+      onLive(toMbps(total - history[0].total, now - history[0].time));
       if (!mark && now - started >= WARMUP) mark = { time: now, total };
     }, 250);
 

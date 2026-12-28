@@ -4,15 +4,15 @@ import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const SECTIONS = [
-  ["What it does", "It finds devices on your Wi-Fi network and shows their IP address and open ports."],
-  ["How to use it", "Tap Scan my network and confirm you have permission. The bar shows the progress, and Stop cancels the scan."],
-  ["How it works", "It reads your phone's IP, assumes a /24 network, then tries TCP connections to addresses .1 to .254. A device that accepts or refuses a connection is detected."],
-  ["The summary", "Devices: how many were found.\nNew: addresses that weren't in the last completed scan.\nRisks: devices with a risky port open."],
+  ["What it does", "It finds devices in an address range and shows their IP address and open ports."],
+  ["How to use it", "Tap Scan and confirm you have permission. The bar shows the progress, and Stop cancels the scan."],
+  ["Range and router", "Leave the range empty to scan your own /24, or enter one from /22 to /32. Leave the router empty to use the first address of the range."],
+  ["How it works", "It pings each address and tries a few TCP ports. A device that replies, accepts or refuses is listed."],
+  ["The summary", "Devices: how many were found.\nNew: addresses that weren't in the last completed scan of this range.\nRisks: devices with a risky port open."],
   ["Risky ports", "23 (Telnet) sends passwords without encryption.\n5555 (Android debugging) can let others control a device.\nNo warning doesn't mean a device is secure."],
-  ["Labels and icons", "\"This phone\" is your address and \"Router (likely)\" is .1. Other types are guesses based on open ports."],
   ["Filters and details", "Show all devices, new ones or those with open ports. Tap a device to name it, copy its IP or scan more ports."],
-  ["History", "Your last completed results stay on screen. Addresses missing since the previous scan are listed below. They may only be asleep."],
-  ["Limits", "Some devices ignore connections and stay invisible. MAC addresses aren't shown, and names follow IP addresses, which can change."],
+  ["Other subnets", "Another subnet or VLAN is reachable only if your router and firewall allow it."],
+  ["Limits", "Some devices ignore everything and stay invisible. MAC addresses aren't shown, and names follow IP addresses, which can change. A large range takes several minutes."],
   ["Use it responsibly", "Only scan networks you own or have permission to test."],
 ];
 
