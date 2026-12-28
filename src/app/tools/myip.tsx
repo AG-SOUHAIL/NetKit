@@ -116,9 +116,9 @@ export default function MyIp() {
 
 const styles = StyleSheet.create({
   page: { padding: 16, gap: 14 },
-  card: { padding: 14, borderRadius: 16, borderWidth: 1, gap: 10 },
+  card: { padding: 14, borderRadius: 6, borderWidth: 1, gap: 10 },
   ip: { fontSize: 30, fontWeight: "800" },
   row: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
   value: { flex: 1, textAlign: "right", fontWeight: "600" },
-  button: { padding: 14, borderRadius: 12, alignItems: "center" },
+  button: { padding: 14, borderRadius: 6, alignItems: "center" },
 });

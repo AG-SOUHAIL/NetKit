@@ -2,7 +2,7 @@ import { useColors } from "@/constants/colors";
 import Constants from "expo-constants";
 import { Linking, Text, View } from "react-native";
 
-const REPO = "https://github.com/YOUR_USERNAME/NetKit";
+const REPO = "https://github.com/AG-SOUHAIL/NetKit";
 
 export default function About() {
   const c = useColors();

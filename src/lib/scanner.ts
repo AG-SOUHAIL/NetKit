@@ -1,12 +1,13 @@
 import { PORTS } from "@/constants/ports";
-import TcpSocket from "react-native-tcp-socket";
-import { ping } from "../../modules/net-ping";
+import { ping, tcp } from "../../modules/net-ping";
 
 const QUICK = [22, 23, 53, 80, 443, 445, 3389, 5555, 8080, 62078];
 const FULL = [21, 22, 23, 25, 53, 80, 110, 139, 143, 443, 445, 515, 554, 631, 993, 995, 1883, 3306, 3389, 5000, 5555, 8000, 8080, 8443, 9100, 62078];
 const EXTRA: Record<number, string> = { 139: "NetBIOS", 515: "Printer", 554: "RTSP video", 631: "IPP printing", 1883: "MQTT", 5555: "Android debug", 8080: "HTTP alt", 9100: "Printer", 62078: "Apple sync" };
 
 export type Device = { ip: string; ports: number[] };
+
+export const probe = tcp;
 
 export const service = (port: number) =>
   `${port} ${EXTRA[port] ?? PORTS.find(([p]) => p === port)?.[1] ?? ""}`.trim();
@@ -18,25 +19,6 @@ export function guessType({ ports }: Device) {
   if (has(3389, 445)) return "Computer?";
   if (has(22)) return "Server or computer?";
   return "Unknown device";
-}
-
-export function probe(host: string, port: number) {
-  return new Promise<"open" | "closed" | "none">((resolve) => {
-    let socket: ReturnType<typeof TcpSocket.createConnection> | undefined;
-    let done = false;
-    const finish = (state: "open" | "closed" | "none") => {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      resolve(state); // answer first, then clean up
-      try {
-        socket?.destroy();
-      } catch {}
-    };
-    const timer = setTimeout(() => finish("none"), 1500);
-    socket = TcpSocket.createConnection({ host, port }, () => finish("open"));
-    socket.on("error", (e) => finish(/refused/i.test(String(e.message ?? e)) ? "closed" : "none"));
-  });
 }
 
 export async function checkHost(ip: string, isRouter = false): Promise<Device | null> {

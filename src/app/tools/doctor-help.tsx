@@ -7,8 +7,8 @@ const SECTIONS = [
   ["The checks", "1. Is the phone connected?\n2. Does it have a valid IP address?\n3. Does the router answer (Wi-Fi only)?\n4. Are public IP addresses reachable?\n5. Do websites load by name?"],
   ["The results", "Green: passed.\nOrange: warning, the check isn't conclusive.\nRed: problem found."],
   ["Internet and DNS", "Both are tested together. If IP addresses work but names don't, suspect DNS."],
-  ["After the check", "Follow the tips, check again, or share the report. On Android you can open Wi-Fi settings. The report includes your local IP."],
-  ["Limits", "The router address is guessed, and firewalls can block tests. Treat the result as a hint."],
+  ["After the check", "Follow the tips, check again, or share the report. On Android you can open Wi-Fi settings. The report includes your local IP and may include your router's IP."],
+  ["Limits", "The router is detected with a TTL 1 ping, with a guess as backup. VPNs and firewalls can affect the results."],
 ];
 
 export default function DoctorHelp() {

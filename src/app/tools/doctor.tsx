@@ -148,8 +148,8 @@ const styles = StyleSheet.create({
   page: { padding: 16, gap: 14 },
   hero: { alignItems: "center", gap: 8, paddingVertical: 12 },
   verdict: { fontSize: 20, fontWeight: "700", textAlign: "center" },
-  card: { padding: 14, borderRadius: 16, borderWidth: 1, gap: 12 },
+  card: { padding: 14, borderRadius: 6, borderWidth: 1, gap: 12 },
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
   iconBox: { width: 26, alignItems: "center" },
-  button: { padding: 14, borderRadius: 12, alignItems: "center" },
+  button: { padding: 14, borderRadius: 6, alignItems: "center" },
 });

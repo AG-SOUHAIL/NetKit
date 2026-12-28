@@ -89,9 +89,9 @@ export default function Cisco() {
 
 const styles = StyleSheet.create({
   top: { paddingHorizontal: 16, paddingTop: 16, gap: 10 },
-  search: { padding: 12, borderRadius: 12, borderWidth: 1, fontSize: 16 },
+  search: { padding: 12, borderRadius: 6, borderWidth: 1, fontSize: 16 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20 },
-  card: { padding: 14, borderRadius: 12, borderWidth: 1, gap: 6 },
+  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
+  card: { padding: 14, borderRadius: 6, borderWidth: 1, gap: 6 },
   command: { fontSize: 16, fontWeight: "600" },
 });

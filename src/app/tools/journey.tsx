@@ -125,11 +125,11 @@ export default function JourneyScreen() {
   };
 
   const button = (title: string, onPress: () => void) => (
-    <Pressable onPress={onPress} style={{ flex: 1, padding: 12, borderRadius: 12, alignItems: "center", backgroundColor: c.card }}>
+    <Pressable onPress={onPress} style={{ flex: 1, padding: 12, borderRadius: 6, alignItems: "center", backgroundColor: c.card }}>
       <Text style={{ color: c.accent, fontWeight: "700" }}>{title}</Text>
     </Pressable>
   );
-  const card = { padding: 14, borderRadius: 16, borderWidth: 1, borderColor: c.line, backgroundColor: c.card };
+  const card = { padding: 14, borderRadius: 6, borderWidth: 1, borderColor: c.line, backgroundColor: c.card };
 
   return (
     <ScrollView
@@ -154,7 +154,7 @@ export default function JourneyScreen() {
             key={item.id}
             disabled={loading}
             onPress={() => choose(item)}
-            style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: journey.id === item.id ? item.color : c.card }}
+            style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6, backgroundColor: journey.id === item.id ? item.color : c.card }}
           >
             <Text style={{ color: journey.id === item.id ? "#FFFFFF" : c.text, fontWeight: "600" }}>{item.id}</Text>
           </Pressable>
@@ -174,7 +174,7 @@ export default function JourneyScreen() {
         />
       )}
 
-      <Pressable onPress={start} disabled={loading} style={{ padding: 14, borderRadius: 12, alignItems: "center", backgroundColor: journey.color, opacity: loading ? 0.5 : 1 }}>
+      <Pressable onPress={start} disabled={loading} style={{ padding: 14, borderRadius: 6, alignItems: "center", backgroundColor: journey.color, opacity: loading ? 0.5 : 1 }}>
         <Text style={{ color: "#FFFFFF", fontWeight: "700" }}>{loading ? "Looking up…" : `Send ${journey.id}`}</Text>
       </Pressable>
       {error !== "" && <Text style={{ color: c.muted }}>{error}</Text>}

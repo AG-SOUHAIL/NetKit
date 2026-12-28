@@ -1,5 +1,6 @@
 import { probe } from "@/lib/scanner";
 import * as Network from "expo-network";
+import { gateway } from "../../modules/net-ping";
 
 export type Step = { title: string; status: "ok" | "warn" | "fail"; detail: string };
 
@@ -37,12 +38,16 @@ export async function diagnose(report: (step: Step) => void) {
   const byIp = await anyLoads(["https://1.1.1.1/cdn-cgi/trace", "https://8.8.8.8/resolve?name=google.com"]);
 
   if (wifi) {
-    const base = ip.split(".").slice(0, 3).join(".");
-    const tries = [1, 254].flatMap((host) => [53, 80, 443].map((port) => probe(`${base}.${host}`, port)));
-    const answered = (await Promise.all(tries)).some((s) => s !== "none");
-    if (answered) add("Router", "ok", "The router answers.");
-    else if (byIp) add("Router", "ok", "It ignored direct requests, but your internet works through it.");
-    else add("Router", "warn", "No answer at .1 or .254. It may use another address or ignore requests.");
+    const router = await gateway();
+    if (router) add("Router", "ok", `The router answers (${router}).`);
+    else {
+      const base = ip.split(".").slice(0, 3).join(".");
+      const tries = [1, 254].flatMap((host) => [53, 80, 443].map((port) => probe(`${base}.${host}`, port)));
+      const answered = (await Promise.all(tries)).some((s) => s !== "none");
+      if (answered) add("Router", "ok", "The router answers.");
+      else if (byIp) add("Router", "ok", "It ignored direct requests, but your internet works through it.");
+      else add("Router", "warn", "No answer from the router. It may ignore requests.");
+    }
   }
 
   const byName = await anyLoads(["https://www.google.com/generate_204", "https://www.cloudflare.com"]);

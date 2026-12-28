@@ -33,10 +33,10 @@ export default function Guide() {
 
   const step = problem?.steps[index];
   const results = PROBLEMS.filter((p) => p.title.toLowerCase().includes(query.trim().toLowerCase()));
-  const card = { padding: 14, borderRadius: 16, borderWidth: 1, gap: 10, borderColor: c.line, backgroundColor: c.card };
+  const card = { padding: 14, borderRadius: 6, borderWidth: 1, gap: 10, borderColor: c.line, backgroundColor: c.card };
 
   const button = (title: string, onPress: () => void, filled = true) => (
-    <Pressable onPress={onPress} style={{ padding: 14, borderRadius: 12, alignItems: "center", backgroundColor: filled ? c.accent : c.card }}>
+    <Pressable onPress={onPress} style={{ padding: 14, borderRadius: 6, alignItems: "center", backgroundColor: filled ? c.accent : c.card }}>
       <Text style={{ color: filled ? c.bg : c.accent, fontWeight: "700" }}>{title}</Text>
     </Pressable>
   );

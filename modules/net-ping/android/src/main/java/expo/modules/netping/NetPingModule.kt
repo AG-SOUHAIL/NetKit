@@ -3,6 +3,9 @@ package expo.modules.netping
 import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import java.net.ConnectException
+import java.net.InetSocketAddress
+import java.net.Socket
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -19,6 +22,19 @@ class NetPingModule : Module() {
         val output = process.inputStream.bufferedReader().readText()
         process.waitFor()
         output
+      }
+    }
+
+    AsyncFunction("tcp") Coroutine { host: String, port: Int ->
+      withContext(Dispatchers.IO) {
+        try {
+          Socket().use { it.connect(InetSocketAddress(host, port), 1500) }
+          "open"
+        } catch (e: ConnectException) {
+          if (e.message?.contains("ECONNREFUSED") == true) "closed" else "none"
+        } catch (e: Exception) {
+          "none"
+        }
       }
     }
   }

@@ -159,9 +159,9 @@ export default function Dns() {
 
 const styles = StyleSheet.create({
   page: { padding: 16, gap: 14 },
-  input: { padding: 12, borderRadius: 12, borderWidth: 1, fontSize: 16 },
+  input: { padding: 12, borderRadius: 6, borderWidth: 1, fontSize: 16 },
   types: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20 },
-  button: { padding: 14, borderRadius: 12, alignItems: "center" },
-  card: { padding: 14, borderRadius: 12, borderWidth: 1, gap: 4 },
+  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
+  button: { padding: 14, borderRadius: 6, alignItems: "center" },
+  card: { padding: 14, borderRadius: 6, borderWidth: 1, gap: 4 },
 });

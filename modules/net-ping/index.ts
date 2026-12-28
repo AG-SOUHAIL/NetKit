@@ -4,6 +4,8 @@ const NetPing = requireNativeModule("NetPing");
 
 export type Reply = { kind: "reply" | "hop" | "none"; ip?: string; time?: number };
 
+export const tcp = (host: string, port: number): Promise<"open" | "closed" | "none"> => NetPing.tcp(host, port);
+
 export async function ping(host: string, ttl = 64): Promise<Reply> {
   const out: string = await NetPing.ping(host, ttl);
   if (/unknown host|Invalid argument/i.test(out)) throw new Error("Unknown or invalid host.");
@@ -16,3 +18,9 @@ export async function ping(host: string, ttl = 64): Promise<Reply> {
 
   return { kind: "none" };
 }
+
+// The first router on the way out, or undefined if it doesn't answer
+export const gateway = () =>
+  ping("8.8.8.8", 1)
+    .then((r) => (r.kind === "hop" ? r.ip : undefined))
+    .catch(() => undefined);

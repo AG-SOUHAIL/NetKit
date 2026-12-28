@@ -8,6 +8,7 @@ import { Href, router, Stack, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { gateway as findGateway } from "../../../modules/net-ping";
 
 type Found = Device & { isNew: boolean };
 type Saved = { myIp: string; time: string; devices: Found[]; gone: string[]; range?: string; router?: string };
@@ -74,9 +75,10 @@ export default function Scanner() {
         setMessage("Use a range like 192.168.1.0/24 (/22 to /32).");
       } else {
         const name = `${net.network}/${prefix}`;
-        const gatewayIp = routerIp.trim() || net.firstHost;
         const first = toNumber(net.firstHost);
         const all = Array.from({ length: toNumber(net.lastHost) - first + 1 }, (_, i) => toIp(first + i));
+        const detected = await findGateway();
+        const gatewayIp = routerIp.trim() || (detected && all.includes(detected) ? detected : net.firstHost);
         const stored = await AsyncStorage.getItem(`lastScan:${name}`);
         const before: string[] | null = stored ? JSON.parse(stored) : null;
         const devices: Found[] = [];
@@ -165,7 +167,7 @@ export default function Scanner() {
         <Text style={{ color: c.muted }}>{data.range ? `Network ${data.range}` : "Your Wi-Fi network"}</Text>
         {([
           [range, setRange, "Range, e.g. 192.168.1.0/24 (empty = yours)"],
-          [routerIp, setRouterIp, "Router IP (empty = first address)"],
+          [routerIp, setRouterIp, "Router IP (empty = detect)"],
         ] as const).map(([value, set, hint]) => (
           <TextInput
             key={hint}
@@ -252,13 +254,13 @@ export default function Scanner() {
 
 const styles = StyleSheet.create({
   page: { padding: 16, gap: 12 },
-  card: { padding: 14, borderRadius: 16, borderWidth: 1, gap: 12 },
-  input: { padding: 10, borderRadius: 10, borderWidth: 1 },
+  card: { padding: 14, borderRadius: 6, borderWidth: 1, gap: 12 },
+  input: { padding: 10, borderRadius: 6, borderWidth: 1 },
   stats: { flexDirection: "row" },
   track: { height: 8, borderRadius: 4 },
-  button: { padding: 14, borderRadius: 12, alignItems: "center" },
+  button: { padding: 14, borderRadius: 6, alignItems: "center" },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20 },
+  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 },
   device: { flexDirection: "row", alignItems: "center" },
   port: { fontSize: 12, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, borderWidth: 1 },
 });
