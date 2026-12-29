@@ -4,7 +4,7 @@
 
 A collection of practical networking tools and learning resources, right in your pocket.
 
-![Version](https://img.shields.io/badge/Version-1.2.1-blueviolet?style=for-the-badge)
+![Version](https://img.shields.io/badge/Version-1.2.2-blueviolet?style=for-the-badge)
 ![Status](https://img.shields.io/badge/Status-Beta-orange?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/Platform-Android-green?style=for-the-badge)
 ![Built with](https://img.shields.io/badge/Built%20with-Expo-4630EB?style=for-the-badge)
