@@ -5,11 +5,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const SECTIONS = [
   ["What it does", "It checks whether a host answers, shows the path to it and tests TCP ports."],
-  ["Ping", "Sends four ICMP echo requests, like the ping command on a computer. It shows the address that replied and the time."],
-  ["Traceroute", "Sends pings with a growing TTL to reveal each router on the way. Hop times are measured by pinging each router directly, so they are approximate."],
+  ["Ping", "Sends four ICMP echo requests and shows the address that replied and the time."],
+  ["Traceroute", "Sends pings with a growing TTL to reveal each router on the way. Hop times are approximate."],
+  ["Hop owners", "Your router and private addresses are recognized on your phone. Public addresses are looked up with rdap.org, which receives the address. The owner is who the address is registered to, not necessarily who runs or where the router is."],
+  ["Neighbours", "Your neighbours' routers don't appear, because your traffic doesn't pass through them."],
   ["TCP port", "Tries a TCP connection to one port. \"open\" means a service accepted it, \"closed\" means the host refused it."],
   ["No reply or *", "The device may be off or unreachable, or it may ignore ping. A * in a traceroute isn't necessarily a fault."],
-  ["Reading the times", "Lower is faster. Large differences between attempts suggest an unstable connection."],
 ];
 
 export default function PingHelp() {

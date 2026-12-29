@@ -120,6 +120,8 @@ NetKit/
 - The speed test uses Cloudflare.
 - Connection Doctor contacts Google and Cloudflare servers.
 - Public IP and WHOIS lookups use external services.
+- Wi-Fi details need location permission to show the network name. The card doesn't save or send them.
+- Traceroute sends public hop addresses to rdap.org to find their owners.
 
 Only scan networks and devices you are authorized to inspect.
 

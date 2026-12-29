@@ -3,8 +3,20 @@ import { requireNativeModule } from "expo";
 const NetPing = requireNativeModule("NetPing");
 
 export type Reply = { kind: "reply" | "hop" | "none"; ip?: string; time?: number };
+export type Wifi = {
+  ssid?: string;
+  bssid?: string;
+  signal: number;
+  speed: number;
+  frequency: number;
+  gateway?: string;
+  prefix?: number;
+  dns: string[];
+};
 
 export const tcp = (host: string, port: number): Promise<"open" | "closed" | "none"> => NetPing.tcp(host, port);
+
+export const wifiInfo = (): Promise<Wifi> => NetPing.wifi();
 
 export async function ping(host: string, ttl = 64): Promise<Reply> {
   const out: string = await NetPing.ping(host, ttl);
