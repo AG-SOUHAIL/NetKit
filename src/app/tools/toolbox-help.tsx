@@ -4,6 +4,7 @@ import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const SECTIONS = [
+  ["How to use it", "Tap a tile to choose a tool. Type a value or tap a preset. The button beside a value copies it."],
   ["Data units", "1 byte is 8 bits. Network speeds are in megabits (Mbps) and file sizes in megabytes (MB), so 100 Mbps is 12.5 MB/s. KB, MB and GB use 1000, while MiB uses 1024 × 1024."],
   ["CIDR / mask", "The prefix counts the 1 bits in the mask: /26 is 255.255.255.192. The wildcard mask is the inverse. The address count includes the network and broadcast addresses."],
   ["IP binary", "An IPv4 address has 32 bits in four groups of 8. The colored bits identify the network and the grey bits identify the host."],

@@ -7,9 +7,10 @@ const SECTIONS = [
   ["What DNS does", "It translates names such as google.com into the information machines need, such as IP addresses."],
   ["Record types", "A: IPv4 address.\nAAAA: IPv6 address.\nCNAME: alias of another name.\nMX: mail server.\nNS: authoritative name server.\nTXT: free text, often used for verification."],
   ["TTL", "Time to live: how many seconds a resolver may keep the answer in cache."],
-  ["How this tool works", "It asks Google Public DNS over HTTPS. If you enter a server, it also asks that server over TCP port 53."],
-  ["Comparing answers", "Different answers can be normal, for example with content delivery networks or internal names."],
+  ["Comparing servers", "Pick your router or a public server, or type an IP. It is asked over TCP port 53, and Google over HTTPS, so the times aren't directly comparable."],
+  ["Reading the verdict", "Different answers can be normal, for example with content delivery networks or internal names."],
   ["No answer", "The server may be unreachable, or it may only accept DNS over UDP."],
+  ["Recent domains", "Your last five domains are kept on your phone."],
 ];
 
 export default function DnsHelp() {

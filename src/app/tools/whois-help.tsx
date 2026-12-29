@@ -4,6 +4,7 @@ import { ScrollView, Text, View } from "react-native";
 
 const SECTIONS = [
   ["What it does", "It shows the public registration record of a domain or an IP address."],
+  ["How to use it", "Type a domain or IP, or tap an example. Tap a detail to copy it, or share all results."],
   ["RDAP and WHOIS", "RDAP is the modern replacement for WHOIS. It returns structured data over HTTPS."],
   ["Missing details", "Owners' personal details are often hidden for privacy, and some country extensions don't offer RDAP."],
 ];

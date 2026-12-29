@@ -1,10 +1,11 @@
 import { useColors } from "@/constants/colors";
 import { diagnose, Step } from "@/lib/doctor";
 import { Ionicons } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Network from "expo-network";
 import { Href, router, Stack } from "expo-router";
-import { useState } from "react";
-import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Animated, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const TITLES = ["Network", "IP address", "Router", "Internet", "DNS and web"];
@@ -15,6 +16,13 @@ const FIXES: Record<string, string[]> = {
   Router: ["Move closer to the router.", "Open the router's admin page to find its address."],
   Internet: ["Restart the modem and router.", "Check the cables and the router's internet light.", "Try mobile data, then call your provider."],
   "DNS and web": ["Set the DNS server to 1.1.1.1 or 8.8.8.8.", "Open a browser to look for a login page.", "Check the date and time."],
+};
+
+// A tool that helps to dig further: [label, route]
+const TOOL_FOR: Record<string, [string, string]> = {
+  Router: ["Ping & trace", "/tools/ping"],
+  Internet: ["Ping & trace", "/tools/ping"],
+  "DNS and web": ["DNS lookup", "/tools/dns"],
 };
 
 const LOOK = {
@@ -31,6 +39,33 @@ export default function Doctor() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [time, setTime] = useState("");
+  const [last, setLast] = useState("");
+  const [pulse] = useState(() => new Animated.Value(1));
+  const [progress] = useState(() => new Animated.Value(0));
+
+  useEffect(() => {
+    AsyncStorage.getItem("lastDoctor").then((v) => setLast(v ?? ""));
+  }, []);
+
+  // The icon beats while checking
+  useEffect(() => {
+    if (!busy) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1.15, duration: 500, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 1, duration: 500, useNativeDriver: true }),
+      ])
+    );
+    loop.start();
+    return () => {
+      loop.stop();
+      pulse.setValue(1);
+    };
+  }, [busy, pulse]);
+
+  useEffect(() => {
+    Animated.timing(progress, { toValue: steps.length / titles.length, duration: 400, useNativeDriver: false }).start();
+  }, [steps.length, titles.length, progress]);
 
   const start = async () => {
     setBusy(true);
@@ -41,8 +76,17 @@ export default function Doctor() {
       const state = await Network.getNetworkStateAsync();
       // No router check on mobile data
       setTitles(state.type === Network.NetworkStateType.WIFI ? TITLES : TITLES.filter((t) => t !== "Router"));
-      await diagnose((step) => setSteps((old) => [...old, step]));
-      setTime(new Date().toLocaleTimeString());
+      const found: Step[] = [];
+      await diagnose((step) => {
+        found.push(step);
+        setSteps([...found]);
+      });
+      const now = new Date();
+      setTime(now.toLocaleTimeString());
+      const problem = found.find((s) => s.status === "fail");
+      const summary = `${now.toLocaleString()}: ${problem ? `problem at ${problem.title}` : found.some((s) => s.status === "warn") ? "warning" : "all good"}`;
+      setLast(summary);
+      await AsyncStorage.setItem("lastDoctor", summary);
     } catch (e) {
       setError(`Stopped: ${e instanceof Error ? e.message : String(e)}`);
     }
@@ -52,6 +96,7 @@ export default function Doctor() {
   const failed = steps.find((s) => s.status === "fail");
   const warned = steps.some((s) => s.status === "warn");
   const done = !busy && time !== "";
+  const passed = steps.filter((s) => s.status === "ok").length;
 
   const verdict = busy
     ? { icon: "pulse" as const, color: c.accent, title: "Checking your connection…" }
@@ -65,10 +110,17 @@ export default function Doctor() {
 
   const report = () =>
     Share.share({
-      message: [`NetKit report, ${time}`, ...steps.map((s) => `${s.status.toUpperCase()} ${s.title}: ${s.detail}`)].join("\n"),
+      message: [`NetKit report, ${new Date().toLocaleDateString()} ${time}`, ...steps.map((s) => `${s.status.toUpperCase()} ${s.title}: ${s.detail}`)].join("\n"),
     });
 
   const card = [styles.card, { backgroundColor: c.card, borderColor: c.line }];
+  const width = progress.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] });
+
+  const outline = (title: string, onPress: () => void) => (
+    <Pressable onPress={onPress} style={[styles.button, { borderColor: c.accent }]}>
+      <Text style={{ color: c.accent, fontWeight: "700" }}>{title}</Text>
+    </Pressable>
+  );
 
   return (
     <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 24 }]}>
@@ -83,73 +135,84 @@ export default function Doctor() {
         }}
       />
 
-      <View style={styles.hero}>
-        <Ionicons name={verdict.icon} size={72} color={verdict.color} />
+      <View style={[card, styles.hero]}>
+        <Animated.View style={[styles.circle, { borderColor: verdict.color, transform: [{ scale: pulse }] }]}>
+          <Ionicons name={verdict.icon} size={52} color={verdict.color} />
+        </Animated.View>
         <Text style={[styles.verdict, { color: c.text }]}>{verdict.title}</Text>
-        {done && <Text style={{ color: c.muted }}>Checked at {time}</Text>}
+        <Text style={{ color: c.muted, textAlign: "center" }}>
+          {done ? `${passed} of ${titles.length} checks passed · ${time}` : last ? `Last check: ${last}` : "Takes a few seconds"}
+        </Text>
+        {(busy || done) && (
+          <View style={[styles.track, { backgroundColor: c.line }]}>
+            <Animated.View style={[styles.track, { width, backgroundColor: verdict.color }]} />
+          </View>
+        )}
       </View>
 
-      <View style={card}>
-        {titles.map((title) => {
+      <View>
+        {titles.map((title, i) => {
           const step = steps.find((s) => s.title === title);
           const running = busy && !step && title === titles[steps.length];
+          const color = step ? LOOK[step.status].color : c.line;
+          const problem = !busy && step && step.status !== "ok";
+          const tool = TOOL_FOR[title];
           return (
-            <View key={title} style={styles.row}>
-              <View style={styles.iconBox}>
+            <View key={title} style={styles.timeline}>
+              <View style={styles.rail}>
                 {running ? (
                   <ActivityIndicator color={c.accent} />
                 ) : (
-                  <Ionicons
-                    name={step ? LOOK[step.status].icon : "ellipse-outline"}
-                    size={24}
-                    color={step ? LOOK[step.status].color : c.line}
-                  />
+                  <Ionicons name={step ? LOOK[step.status].icon : "ellipse-outline"} size={26} color={color} />
                 )}
+                {i < titles.length - 1 && <View style={[styles.line, { backgroundColor: color }]} />}
               </View>
-              <View style={{ flex: 1 }}>
+              <View style={[card, styles.stepCard, running && { borderColor: c.accent }]}>
                 <Text style={{ color: c.text, fontWeight: "700" }}>{title}</Text>
                 <Text style={{ color: c.muted }}>
                   {step ? step.detail : running ? "Checking…" : done ? "Not checked" : "Waiting"}
                 </Text>
+                {problem && (
+                  <View style={[styles.fixes, { borderTopColor: c.line }]}>
+                    <Text style={{ color: c.text, fontWeight: "700" }}>What to try</Text>
+                    {FIXES[title]?.map((fix) => (
+                      <Text key={fix} style={{ color: c.muted }}>• {fix}</Text>
+                    ))}
+                    {tool && (
+                      <Pressable onPress={() => router.push(tool[1] as Href)} hitSlop={8}>
+                        <Text style={{ color: c.accent, fontWeight: "700", paddingTop: 6 }}>Open {tool[0]}</Text>
+                      </Pressable>
+                    )}
+                  </View>
+                )}
               </View>
             </View>
           );
         })}
       </View>
 
-      {!busy && steps.filter((s) => s.status !== "ok").map((s) => (
-        <View key={s.title} style={card}>
-          <Text style={{ color: c.text, fontWeight: "700" }}>What to try</Text>
-          {FIXES[s.title]?.map((fix) => (
-            <Text key={fix} style={{ color: c.muted }}>• {fix}</Text>
-          ))}
-        </View>
-      ))}
-
-      <Pressable onPress={start} disabled={busy} style={[styles.button, { backgroundColor: c.accent, opacity: busy ? 0.5 : 1 }]}>
+      <Pressable onPress={start} disabled={busy} style={[styles.button, { borderColor: c.accent, backgroundColor: c.accent, opacity: busy ? 0.5 : 1 }]}>
         <Text style={{ color: c.bg, fontWeight: "700" }}>{done ? "Check again" : "Check my connection"}</Text>
       </Pressable>
 
-      {done && (failed || warned) && Platform.OS === "android" && (
-        <Pressable onPress={() => Linking.sendIntent("android.settings.WIFI_SETTINGS")} style={styles.button}>
-          <Text style={{ color: c.accent, fontWeight: "700" }}>Open Wi-Fi settings</Text>
-        </Pressable>
-      )}
-      {done && (
-        <Pressable onPress={report} style={styles.button}>
-          <Text style={{ color: c.accent, fontWeight: "700" }}>Share report</Text>
-        </Pressable>
-      )}
+      {done && (failed || warned) && Platform.OS === "android" &&
+        outline("Open Wi-Fi settings", () => Linking.sendIntent("android.settings.WIFI_SETTINGS"))}
+      {done && outline("Share report", report)}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { padding: 16, gap: 14 },
-  hero: { alignItems: "center", gap: 8, paddingVertical: 12 },
+  page: { padding: 16, gap: 12 },
+  card: { padding: 14, borderRadius: 6, borderWidth: 1, gap: 6 },
+  hero: { alignItems: "center", gap: 10, paddingVertical: 20 },
+  circle: { width: 96, height: 96, borderRadius: 48, borderWidth: 3, alignItems: "center", justifyContent: "center" },
   verdict: { fontSize: 20, fontWeight: "700", textAlign: "center" },
-  card: { padding: 14, borderRadius: 6, borderWidth: 1, gap: 12 },
-  row: { flexDirection: "row", alignItems: "center", gap: 12 },
-  iconBox: { width: 26, alignItems: "center" },
-  button: { padding: 14, borderRadius: 6, alignItems: "center" },
+  track: { alignSelf: "stretch", height: 6, borderRadius: 3 },
+  timeline: { flexDirection: "row", gap: 10 },
+  rail: { width: 28, alignItems: "center", paddingTop: 12 },
+  line: { width: 2, flex: 1, marginTop: 4 },
+  stepCard: { flex: 1, marginBottom: 10 },
+  fixes: { borderTopWidth: 1, marginTop: 6, paddingTop: 8, gap: 4 },
+  button: { padding: 14, borderRadius: 6, borderWidth: 1, alignItems: "center" },
 });

@@ -3,7 +3,8 @@ import { Stack } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 
 const SECTIONS = [
-  ["The three bases", "Decimal uses 0 to 9, binary uses 0 and 1, and hexadecimal uses 0 to 9 then A to F."],
+  ["The bases", "Decimal uses 0 to 9, binary 0 and 1, octal 0 to 7, and hexadecimal 0 to 9 then A to F."],
+  ["How to use it", "Type in any field and the others update. Use the button beside a field to copy its value. Tap a bit to flip it, or tap a quick value used in subnet masks."],
   ["Decimal to binary", "Use the weights 128, 64, 32, 16, 8, 4, 2, 1.\n192 = 128 + 64, so it is 11000000."],
   ["Binary to hexadecimal", "Group the bits by 4. Each group is one hex digit.\n1100 0000 is C0."],
   ["In networking", "IPv4 masks are easier to read in binary. MAC and IPv6 addresses are written in hexadecimal."],
